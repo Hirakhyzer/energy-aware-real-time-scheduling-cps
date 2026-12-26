@@ -9,7 +9,7 @@ Python 3.10+; no third-party runtime dependencies.
     python -m cpssched
     python -m unittest discover -s tests -v
 
-The CLI emits CSV for three deterministic synthetic workloads and three policies: fixed-speed EDF, fixed-speed rate monotonic, and utilization-based DVFS EDF.
+The CLI emits CSV for three deterministic synthetic workloads and four policies: fixed-speed EDF, fixed-speed rate monotonic, utilization-based DVFS EDF, and runtime adaptive EDF.
 
 ## Model and metrics
 
@@ -18,6 +18,12 @@ Periodic independent tasks have integer periods and execution demands in full-sp
 The DVFS policy chooses the smallest speed at least equal to total utilization (or full speed if overloaded). This is a static workload-aware baseline, not a runtime adaptive controller. Slot quantization can cause deadline misses even when continuous-time utilization is feasible.
 
 The simulation horizon is a whole hyperperiod for the bundled workloads. Jobs unfinished at their deadline are dropped; completions exactly at the deadline count as successful. CSV reports released, completed, missed, pending and energy. Compare energy alongside deadline misses, never in isolation.
+
+## V0.2 adaptive scheduling
+
+    python -m cpssched --variable-work --seed 7
+
+Adaptive EDF screens remaining and future deadline demand at each active slot, selecting the lowest passing discrete speed or logging a full-speed fallback. Seeded variable execution demands are matched across policies. CSV adds active-slot mean speed, speed changes, fallback slots, seed and workload mode. See [methodology](docs/adaptive.md).
 
 ## Research roadmap
 

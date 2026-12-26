@@ -1,3 +1,4 @@
+import argparse
 import csv
 import sys
 from dataclasses import asdict
@@ -12,12 +13,16 @@ WORKLOADS = {
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--variable-work", action="store_true")
+    parser.add_argument("--seed", type=int, default=0)
+    args = parser.parse_args()
     writer = csv.writer(sys.stdout)
-    writer.writerow(["workload", "policy", "released", "completed", "missed", "pending", "energy", "speed"])
+    writer.writerow(["workload", "policy", "released", "completed", "missed", "pending", "energy", "speed", "speed_changes", "fallback_slots", "seed", "variable_work"])
     for name, tasks in WORKLOADS.items():
         horizon = lcm(*(t.period for t in tasks))
         for policy in POLICIES:
-            writer.writerow([name, policy, *asdict(simulate(tasks, horizon, policy)).values()])
+            writer.writerow([name, policy, *asdict(simulate(tasks, horizon, policy, seed=args.seed, variable_work=args.variable_work)).values(), args.seed, args.variable_work])
 
 
 if __name__ == "__main__":
